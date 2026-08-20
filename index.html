@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ProPath Soccer Training</title>
+<style>
+  :root {
+    --bg: #0c1117;
+    --panel: #121922;
+    --panel-2: #17212c;
+    --text: #f4f7fb;
+    --muted: #95a4b6;
+    --line: rgba(255,255,255,.08);
+    --accent: #7cf29a;
+    --accent-2: #4fe07d;
+    --blue: #78b5ff;
+    --amber: #ffd479;
+    --danger: #ff8f8f;
+    --shadow: 0 18px 45px rgba(0,0,0,.28);
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: radial-gradient(circle at top right, rgba(124,242,154,.08), transparent 25%), var(--bg); color:var(--text); }
+  button, select { font:inherit; }
+  .app { min-height:100vh; }
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 28px; position:sticky; top:0; z-index:10; background:rgba(12,17,23,.9); backdrop-filter:blur(14px); border-bottom:1px solid var(--line); }
+  .brand { display:flex; align-items:center; gap:11px; font-weight:800; letter-spacing:.1px; }
+  .brand-mark { width:38px; height:38px; border-radius:13px; display:grid; place-items:center; background:linear-gradient(135deg,var(--accent),#d9ffe2); color:#08120c; box-shadow:0 8px 22px rgba(124,242,154,.18); }
+  .controls { display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
+  .pill { border:1px solid var(--line); background:var(--panel); color:var(--text); border-radius:12px; padding:8px 12px; }
+  .segmented { display:flex; padding:4px; border:1px solid var(--line); border-radius:14px; background:var(--panel); }
+  .segmented button { border:0; padding:8px 13px; border-radius:10px; background:transparent; color:var(--muted); cursor:pointer; }
+  .segmented button.active { background:var(--panel-2); color:var(--text); box-shadow:inset 0 0 0 1px rgba(255,255,255,.04); }
+  .layout { max-width:1420px; margin:0 auto; padding:26px; display:grid; grid-template-columns: 320px minmax(0,1fr); gap:24px; }
+  .sidebar { display:flex; flex-direction:column; gap:16px; }
+  .card { background:linear-gradient(180deg, rgba(255,255,255,.015), rgba(255,255,255,0)), var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+  .card.pad { padding:18px; }
+  .section-title { font-size:12px; text-transform:uppercase; letter-spacing:.13em; color:var(--muted); font-weight:800; margin-bottom:12px; }
+  .profile { display:flex; align-items:center; gap:12px; }
+  .avatar { width:46px; height:46px; border-radius:15px; background:linear-gradient(135deg,#1c2a36,#283746); display:grid; place-items:center; font-weight:800; }
+  .profile strong { display:block; }
+  .profile span { color:var(--muted); font-size:13px; }
+  .mini-stats { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:15px; }
+  .mini-stat { background:var(--panel-2); border:1px solid var(--line); border-radius:14px; padding:12px; }
+  .mini-stat b { display:block; font-size:18px; }
+  .mini-stat span { color:var(--muted); font-size:11px; }
+  .weeknav { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+  .iconbtn { border:1px solid var(--line); background:var(--panel); color:var(--text); width:36px; height:36px; border-radius:10px; cursor:pointer; }
+  .day-list { display:grid; gap:8px; }
+  .day-btn { text-align:left; border:1px solid transparent; background:transparent; color:var(--text); padding:11px 12px; border-radius:13px; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .day-btn:hover { background:rgba(255,255,255,.025); }
+  .day-btn.active { background:rgba(124,242,154,.09); border-color:rgba(124,242,154,.18); }
+  .day-main { display:flex; align-items:center; gap:10px; }
+  .day-dot { width:8px; height:8px; border-radius:50%; background:#4d5b69; }
+  .day-btn.active .day-dot { background:var(--accent); box-shadow:0 0 0 5px rgba(124,242,154,.08); }
+  .day-label { font-weight:700; }
+  .day-focus { color:var(--muted); font-size:11px; margin-top:2px; }
+  .tag { font-size:10px; padding:4px 7px; border-radius:999px; background:var(--panel-2); color:var(--muted); white-space:nowrap; }
+  .calendar { padding:16px; }
+  .calendar-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+  .weekday { text-align:center; color:var(--muted); font-size:10px; padding:4px 0; }
+  .date { border:1px solid transparent; background:transparent; color:var(--text); min-height:37px; border-radius:10px; cursor:pointer; }
+  .date:hover { background:rgba(255,255,255,.025); }
+  .date.active { background:var(--accent); color:#07110a; font-weight:800; }
+  .date.has-session::after { content:""; display:block; width:4px; height:4px; margin:3px auto 0; border-radius:50%; background:var(--blue); }
+  .date.active.has-session::after { background:#07110a; }
+  .main { min-width:0; }
+  .hero { padding:22px; display:flex; align-items:flex-start; justify-content:space-between; gap:20px; }
+  .eyebrow { color:var(--accent); text-transform:uppercase; letter-spacing:.15em; font-size:11px; font-weight:800; }
+  h1 { margin:6px 0 6px; font-size:31px; line-height:1.1; letter-spacing:-.02em; }
+  .hero p { color:var(--muted); margin:0; max-width:650px; line-height:1.55; }
+  .hero-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+  .meta { padding:8px 11px; border-radius:10px; border:1px solid var(--line); background:var(--panel-2); color:var(--muted); font-size:12px; }
+  .meta b { color:var(--text); margin-left:4px; }
+  .mood-card { min-width:300px; max-width:340px; }
+  .mood-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .mood { border:1px solid var(--line); background:var(--panel-2); color:var(--text); border-radius:12px; padding:10px; cursor:pointer; text-align:left; }
+  .mood strong { display:block; font-size:12px; }
+  .mood span { display:block; font-size:10px; color:var(--muted); margin-top:4px; }
+  .mood.active { border-color:rgba(124,242,154,.45); box-shadow:inset 0 0 0 1px rgba(124,242,154,.14); }
+  .plan-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:18px; margin-top:18px; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:18px 18px 10px; }
+  .panel-head h2 { margin:0; font-size:17px; }
+  .panel-head span { color:var(--muted); font-size:12px; }
+  .drills { padding:0 18px 18px; display:grid; gap:10px; }
+  .drill { border:1px solid var(--line); border-radius:15px; background:var(--panel-2); overflow:hidden; }
+  .drill-top { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:14px; cursor:pointer; }
+  .drill-name { display:flex; align-items:center; gap:10px; }
+  .number { width:28px; height:28px; display:grid; place-items:center; border-radius:9px; background:#0f171f; color:var(--muted); font-size:11px; }
+  .drill-name strong { font-size:13px; }
+  .drill-name small { display:block; color:var(--muted); margin-top:3px; }
+  .time { color:var(--accent); font-weight:800; font-size:12px; white-space:nowrap; }
+  .drill-body { padding:0 14px 14px 52px; color:#c4d0db; line-height:1.58; font-size:12px; display:none; }
+  .drill.open .drill-body { display:block; }
+  .drill-body b { color:var(--text); }
+  .equipment { margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .equipment span { padding:5px 8px; border-radius:999px; background:#101922; border:1px solid var(--line); color:var(--muted); font-size:10px; }
+  .side-stack { display:grid; gap:18px; }
+  .focus-list { padding:0 18px 18px; display:grid; gap:9px; }
+  .focus-item { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); }
+  .focus-item:last-child { border-bottom:0; }
+  .focus-item span { color:var(--muted); font-size:11px; }
+  .progress { height:8px; background:#0d151c; border-radius:999px; overflow:hidden; margin-top:10px; }
+  .progress > span { display:block; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:999px; }
+  .coach-note { padding:18px; }
+  .coach-note p { color:#c4d0db; font-size:12px; line-height:1.6; margin:9px 0 0; }
+  .checklist { padding:0 18px 18px; display:grid; gap:8px; }
+  .check { display:flex; gap:9px; align-items:flex-start; color:#c4d0db; font-size:12px; }
+  .check input { accent-color:var(--accent); margin-top:2px; }
+  .footer-note { margin-top:18px; padding:15px 18px; color:var(--muted); font-size:11px; border:1px solid var(--line); border-radius:14px; background:rgba(255,255,255,.01); }
+  @media (max-width: 1100px) { .layout { grid-template-columns:1fr; } .sidebar { display:grid; grid-template-columns:1fr 1fr; } .plan-grid { grid-template-columns:1fr; } }
+  @media (max-width: 720px) { .topbar { padding:14px 16px; } .layout { padding:16px; } .sidebar { grid-template-columns:1fr; } .hero { flex-direction:column; } .mood-card { min-width:0; max-width:none; width:100%; } h1 { font-size:26px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">⚽</div><div>ProPath Training</div></div>
+    <div class="controls">
+      <div class="segmented" id="positionSwitch">
+        <button data-position="ST" class="active">Striker</button>
+        <button data-position="CAM">CAM</button>
+      </div>
+      <select class="pill" id="weekSelect" aria-label="Week">
+        <option value="1">Week 1 · Build</option>
+        <option value="2">Week 2 · Sharpen</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <section class="card pad">
+        <div class="profile">
+          <div class="avatar">AM</div>
+          <div><strong>Attacking Player</strong><span id="profilePos">Striker focus</span></div>
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat"><b id="weeklyMinutes">315</b><span>weekly mins</span></div>
+          <div class="mini-stat"><b id="sessionCount">7</b><span>sessions</span></div>
+        </div>
+      </section>
+
+      <section class="card pad">
+        <div class="section-title">Training week</div>
+        <div class="weeknav"><button class="iconbtn" id="prevDay">‹</button><strong id="weekLabel">Week 1</strong><button class="iconbtn" id="nextDay">›</button></div>
+        <div class="day-list" id="dayList"></div>
+      </section>
+
+      <section class="card calendar">
+        <div class="section-title">Calendar</div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </section>
+    </aside>
+
+    <main class="main">
+      <section class="card hero">
+        <div>
+          <div class="eyebrow" id="heroEyebrow">MONDAY · BALL MASTERY</div>
+          <h1 id="heroTitle">First-touch + finishing foundation</h1>
+          <p id="heroDesc">Start the week with clean touches, sharp movement and finishing technique. Keep quality high and avoid rushing reps.</p>
+          <div class="hero-meta">
+            <div class="meta">Duration <b id="heroDuration">55 min</b></div>
+            <div class="meta">Intensity <b id="heroIntensity">Moderate</b></div>
+            <div class="meta">Main outcome <b id="heroOutcome">First touch</b></div>
+          </div>
+        </div>
+        <div class="mood-card">
+          <div class="section-title">Adjust for how you feel</div>
+          <div class="mood-grid" id="moodGrid">
+            <button class="mood active" data-mode="standard"><strong>Standard</strong><span>Full session</span></button>
+            <button class="mood" data-mode="light"><strong>Light</strong><span>Before a game</span></button>
+            <button class="mood" data-mode="recovery"><strong>Recovery</strong><span>Low load</span></button>
+            <button class="mood" data-mode="high"><strong>High energy</strong><span>Extra challenge</span></button>
+          </div>
+        </div>
+      </section>
+
+      <div class="plan-grid">
+        <section class="card">
+          <div class="panel-head"><h2>Session plan</h2><span id="drillCount">6 drills · 55 min</span></div>
+          <div class="drills" id="drills"></div>
+        </section>
+
+        <div class="side-stack">
+          <section class="card">
+            <div class="panel-head"><h2>Today's priorities</h2><span id="priorityLabel">Striker</span></div>
+            <div class="focus-list" id="focusList"></div>
+          </section>
+
+          <section class="card coach-note">
+            <div class="section-title">Coach note</div>
+            <strong id="coachTitle">Quality before volume</strong>
+            <p id="coachText">On the last 10 minutes, every rep should look match-like. If your technique breaks down, reduce speed instead of adding more repetitions.</p>
+          </section>
+
+          <section class="card">
+            <div class="panel-head"><h2>Session readiness</h2><span id="readinessLabel">3 / 4</span></div>
+            <div style="padding:0 18px 18px">
+              <div class="progress"><span id="readinessBar" style="width:75%"></span></div>
+              <div class="checklist" id="checklist" style="padding:12px 0 0"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="footer-note">Tip: tap a drill to expand the exact coaching cues and equipment. Your selected position and training mode are saved automatically on this device.</div>
+    </main>
+  </div>
+</div>
+
+<script>
+const DAYS = [
+  { key:'mon', short:'MON', label:'Monday', focus:'First touch + finishing', tag:'Technique', duration:55, intensity:'Moderate', outcome:'First touch', title:'First-touch + finishing foundation', desc:'Start the week with clean touches, sharp movement and finishing technique. Keep quality high and avoid rushing reps.', priorities:['First touch under pressure','Finishing with both feet','Explosive 3-step movement'], coachTitle:'Quality before volume', coach:'On the last 10 minutes, every rep should look match-like. If your technique breaks down, reduce speed instead of adding more repetitions.' },
+  { key:'tue', short:'TUE', label:'Tuesday', focus:'Explosiveness + 1v1', tag:'Speed', duration:50, intensity:'High', outcome:'Separation', title:'Explode into space', desc:'Build the acceleration and directional changes you need to create separation from a defender.', priorities:['First 5 yards','Body feints','Attack the front foot'], coachTitle:'Sell the fake', coach:'Make the defender move before you accelerate. A convincing shoulder drop is often more valuable than a complicated skill.' },
+  { key:'wed', short:'WED', label:'Wednesday', focus:'Recovery + mobility', tag:'Recovery', duration:35, intensity:'Low', outcome:'Freshness', title:'Recovery + technical reset', desc:'Restore your legs while keeping the ball close. This day should leave you feeling better than when you started.', priorities:['Hip + ankle mobility','Light ball contacts','Breathing reset'], coachTitle:'Finish fresher', coach:'Keep the ball work smooth and low intensity. Your goal is circulation, mobility and touch—not fatigue.' },
+  { key:'thu', short:'THU', label:'Thursday', focus:'Scanning + combination play', tag:'Game IQ', duration:60, intensity:'Moderate', outcome:'Awareness', title:'Scan, receive, connect', desc:'Train the habits that let a striker or CAM play one step ahead: check shoulder, receive side-on, then play forward.', priorities:['Scanning before receive','One-touch combinations','Third-man movement'], coachTitle:'Scan before the ball', coach:'Take your information early. Know the next pass before your first touch arrives whenever possible.' },
+  { key:'fri', short:'FRI', label:'Friday', focus:'Match sharpness', tag:'Sharpness', duration:40, intensity:'Light', outcome:'Confidence', title:'Match-eve sharpness', desc:'Short, crisp work designed to wake up your speed and finishing without leaving your legs heavy.', priorities:['Fast technique','Dead-ball rhythm','Confidence finishing'], coachTitle:'Leave the field hungry', coach:'Stop while quality is high. You should finish feeling quick, confident and eager to play—not tired.' },
+  { key:'sat', short:'SAT', label:'Saturday', focus:'Game / match-day', tag:'Match', duration:25, intensity:'Light', outcome:'Performance', title:'Match-day activation', desc:'Use a brief activation session to prepare the nervous system, first touch and finishing feel before kickoff.', priorities:['Dynamic activation','First touch','2-touch finishing'], coachTitle:'Prime, don’t train', coach:'Keep the activation short. Save your best intensity for the match itself.' },
+  { key:'sun', short:'SUN', label:'Sunday', focus:'Recovery + review', tag:'Reset', duration:30, intensity:'Low', outcome:'Recovery', title:'Recovery + weekly review', desc:'Recover physically and mentally. Review the week, identify one strength and one attacking detail to improve next week.', priorities:['Easy movement','Video / reflection','Reset for Monday'], coachTitle:'Notice the small wins', coach:'Write down one touch, run or decision you handled well. Progress is easier to build when you can see it.' }
+];
+
+const BASE_DRILLS = {
+  mon: [
+    {n:'Dynamic ball warm-up', t:8, eq:['Ball','10m x 10m space'], ins:'Start with inside-inside, outside-outside and sole rolls. Add open-body touches while moving forward. Keep your head up every 2–3 touches. Finish with 3 x 20-second accelerations while maintaining the ball close.'},
+    {n:'Wall receive + turn', t:10, eq:['Ball','Wall / rebounder','4 cones'], ins:'Pass firmly into the wall. As the ball travels back, scan over one shoulder, receive with the far foot and take the touch across your body. Alternate turn directions every 5 reps. Progress to one-touch layoff, then two-touch turn.'},
+    {n:'Check-away / check-to', t:8, eq:['Ball','4 cones'], ins:'Start central. Sprint 3–4m away from the ball, bend the run, then check toward it. Receive on the move and exit with 2–3 touches. For striker work, vary near-post and far-post checking angles.'},
+    {n:'First-touch box', t:10, eq:['Ball','4 cones'], ins:'Create a 6m x 6m box. Feed the ball at different heights and speeds. Your first touch should move into the next action: forward, across your body or away from pressure. Add a passive defender cue if available.'},
+    {n:'Finishing: 2-touch', t:12, eq:['Ball','Goal','4 cones','8–10 balls'], ins:'Play a pass into the channel, take the first touch across the defender line, then finish with the next touch. Alternate left and right finishes. Emphasize low, accurate finishes to corners before adding power.'},
+    {n:'Finishing under fatigue', t:7, eq:['Ball','Goal'], ins:'Complete a 5m burst, collect the ball and finish quickly. Reset fully between reps. Focus on calm body shape: chest over ball, plant foot beside the ball and strike through the target line.'}
+  ],
+  tue: [
+    {n:'Acceleration mechanics', t:8, eq:['4 cones'], ins:'Use 3-point starts, wall drives and 5m accelerations. Keep the first steps low and powerful, arms active, and avoid overstriding.'},
+    {n:'Scissors + burst', t:8, eq:['Ball','4 cones'], ins:'Approach at 60–70%. Perform one or two scissors around the defender cone, then explode for 5m. Alternate sides and sell the body movement before the burst.'},
+    {n:'1v1 channel', t:12, eq:['Ball','6 cones','Mini goal'], ins:'Build a 12m x 7m channel. Receive facing a defender, use one move to gain a half-step and attack the end line. Finish with a low cross or shot. Rotate every 45–60 seconds.'},
+    {n:'Double-move separation', t:10, eq:['Ball','Partner','Cones'], ins:'Make the first movement away from the ball, re-check sharply and receive. Add a second change of direction before the finish. The goal is timing, not flashy movement.'},
+    {n:'Sprint + finish', t:12, eq:['Goal','Ball','5m + 10m markers'], ins:'Sprint 5m, recover 5m, then receive and finish. Use both feet. Take enough recovery to keep the sprint mechanics and finishing quality high.'}
+  ],
+  wed: [
+    {n:'Walk + mobility flow', t:8, eq:['Mat'], ins:'Move through ankle rocks, calf raises, hip openers, walking lunges and gentle hamstring sweeps. Breathe slowly throughout.'},
+    {n:'Low-intensity ball mastery', t:10, eq:['Ball','5 cones'], ins:'Use sole rolls, inside taps, pull-pushes and simple V-cuts at 50% speed. Keep your shoulders relaxed and touches soft.'},
+    {n:'Wall passing rhythm', t:8, eq:['Ball','Wall'], ins:'One-touch passing for 60 seconds, switch feet, then two-touch receive-and-pass. Keep the ball on the ground and the tempo easy.'},
+    {n:'Breathing + reset', t:5, eq:['Mat'], ins:'Lie on your back, feet supported, and take slow nasal breaths. Extend the exhale slightly longer than the inhale. Finish with a gentle full-body stretch.'},
+    {n:'Easy juggling', t:4, eq:['Ball'], ins:'Alternate feet, thighs and laces. Stay relaxed and use this as a coordination reset rather than a challenge.'}
+  ],
+  thu: [
+    {n:'Scanning warm-up', t:8, eq:['Ball','4 cones','2 colored markers'], ins:'Dribble through a square while a partner points left/right or calls a color. Scan before changing direction and keep your ball touch under control.'},
+    {n:'Receive on back foot', t:10, eq:['Ball','Wall','4 cones'], ins:'Set up at an angle to the wall. Before the return pass, scan, open your hips and receive with the far foot so your next action goes forward.'},
+    {n:'Third-man pattern', t:12, eq:['Ball','Partner(s)','Cones'], ins:'Pass, move beyond the receiver, receive the next ball and play forward again. Change the starting side every 3–4 reps. Keep the movement continuous.'},
+    {n:'Half-turn into final action', t:10, eq:['Ball','2 mannequins or cones','Goal'], ins:'Check away, check short, receive side-on and turn into a shot or final pass. Add a passive defender to force better body orientation.'},
+    {n:'Quick combination circuit', t:12, eq:['Ball','Wall / rebounder','Goal'], ins:'One-touch wall pass, bounce pass, receive, then finish. Keep the sequence fast but technically clean. Change the finishing angle each set.'},
+    {n:'Decision reps', t:8, eq:['Ball','2 mini goals','Cones'], ins:'Use two target goals. A coach/partner points to the target late. Take one touch to set up the correct pass or finish. Train information pickup under time pressure.'}
+  ],
+  fri: [
+    {n:'Dynamic activation', t:6, eq:['4 cones','Mini band (optional)'], ins:'Use skips, quick feet, hip activation and 3 short accelerations. Stop before you feel fatigue.'},
+    {n:'Sharp-touch ladder', t:8, eq:['Ball','Agility ladder / flat markers'], ins:'Perform quick footwork through the ladder or markers while keeping the ball close. Finish each pass with one decisive touch forward.'},
+    {n:'Finishing confidence', t:12, eq:['Goal','Ball','6 balls'], ins:'Take 6–8 high-quality finishes from familiar match angles. Alternate left/right and near/far corners. Keep the routine consistent.'},
+    {n:'Set-piece feel', t:8, eq:['Ball','Goal'], ins:'Take a small number of clean corners, free kicks or penalties. Focus on rhythm and visualizing your routine—not volume.'},
+    {n:'Cool-down touch', t:6, eq:['Ball'], ins:'Finish with simple dribbling and juggling while gradually reducing pace. Leave the session feeling fresh.'}
+  ],
+  sat: [
+    {n:'RAMP activation', t:7, eq:['Cones','Ball'], ins:'Raise temperature with light jogging, dynamic mobility and side shuffles. Add 3 progressive accelerations.'},
+    {n:'Ball speed touches', t:6, eq:['Ball','3 cones'], ins:'Short bursts of inside/outside touches and sole rolls. Keep posture tall and contacts light.'},
+    {n:'Receive + finish', t:7, eq:['Ball','Goal'], ins:'Take 4–6 controlled receive-and-finish reps from the spaces you expect to attack today. Prioritize confidence over volume.'},
+    {n:'Reaction bursts', t:5, eq:['Ball','2 cones','Partner (optional)'], ins:'React to a visual cue with a 3–5m burst, then recover. Keep the nervous system switched on without creating fatigue.'}
+  ],
+  sun: [
+    {n:'Easy walk + mobility', t:10, eq:['Mat (optional)'], ins:'Walk, then use ankle rocks, hip openers, light lunges and gentle trunk rotations. Keep the range comfortable.'},
+    {n:'Technical reset', t:8, eq:['Ball','Wall'], ins:'Simple one- and two-touch passing. Alternate feet and stay at an easy rhythm. The objective is clean contact.'},
+    {n:'Juggling flow', t:5, eq:['Ball'], ins:'Keep the ball moving with relaxed touches. Let mistakes go and restart immediately.'},
+    {n:'Match reflection', t:7, eq:['Notebook / phone'], ins:'Write one thing you did well, one attacking decision to improve, and one action you will repeat next week.'}
+  ]
+};
+
+const positionTweaks = {
+  ST: {
+    focus: ['Runs in behind','Box movement','Finishing accuracy'],
+    name:'Striker',
+    substitutions:{
+      mon:'Add 3 near-post and 3 far-post movement reps before each finishing set.',
+      tue:'Use more inside-to-outside runs so your final action starts from the half-space.',
+      thu:'Prioritize scanning before checking short and timing runs behind the line.',
+      fri:'Finish from central and half-space striker zones rather than wide areas.'
+    }
+  },
+  CAM: {
+    focus: ['Scanning','Between-the-lines receiving','Final pass'],
+    name:'CAM',
+    substitutions:{
+      mon:'After each first-touch drill, add one pass through a target gate before shooting.',
+      tue:'Use body feints to open the inside lane and accelerate into the next line.',
+      thu:'Add third-man combinations and one-touch passes around a central pivot.',
+      fri:'Mix one-touch final passes with a few clean edge-of-box finishes.'
+    }
+  }
+};
+
+const modes = {
+  standard:{mult:1, label:'Standard'}, light:{mult:.65, label:'Light'}, recovery:{mult:.5, label:'Recovery'}, high:{mult:1.25, label:'High energy'}
+};
+let state = { day:0, position:'ST', week:'1', mode:'standard' };
+try { Object.assign(state, JSON.parse(localStorage.getItem('proPathState')||'{}')); } catch(e) {}
+
+function save(){ localStorage.setItem('proPathState', JSON.stringify(state)); }
+function fitDrillsToTarget(drills, target){
+  const total = drills.reduce((sum,d)=>sum+d.t,0);
+  let used = 0;
+  return drills.map((d,i)=>{
+    const t = i === drills.length-1 ? target-used : Math.max(3, Math.round(d.t/total*target));
+    used += t;
+    return {...d,t};
+  });
+}
+function effectiveDrills(day){
+  const base = BASE_DRILLS[day.key].map(d=>({...d}));
+  if (state.mode === 'light') {
+    const selected=base.slice(0, Math.max(3, Math.ceil(base.length*.75))).map(d=>({...d,ins:d.ins + ' Keep this at about 60–70% effort and finish the drill while technique is still clean.'}));
+    return fitDrillsToTarget(selected,55);
+  }
+  if (state.mode === 'recovery') {
+    const selected=base.slice(0, Math.max(3, Math.ceil(base.length*.6))).map(d=>({...d,ins:d.ins + ' Stay easy: no hard accelerations and stop if your movement becomes labored.'}));
+    return fitDrillsToTarget(selected,40);
+  }
+  if (state.mode === 'high') {
+    const selected=base.concat([{n:'Bonus: pressure finisher',t:8,eq:['Ball','Goal','Cones'],ins:'Add a short competitive block: 5 quality actions under a countdown. Reset fully between reps and keep technique as the non-negotiable.'}]);
+    return fitDrillsToTarget(selected,105);
+  }
+  return fitDrillsToTarget(base,90);
+}
+function renderCalendar(){
+  const grid=document.getElementById('calendarGrid');
+  const names=['M','T','W','T','F','S','S'];
+  grid.innerHTML=names.map(n=>`<div class="weekday">${n}</div>`).join('') + DAYS.map((d,i)=>`<button class="date ${i===state.day?'active':''} has-session" data-day="${i}">${i+1}</button>`).join('');
+  grid.querySelectorAll('.date').forEach(b=>b.onclick=()=>{state.day=+b.dataset.day;save();render();});
+}
+function renderDayList(){
+  const list=document.getElementById('dayList');
+  list.innerHTML=DAYS.map((d,i)=>`<button class="day-btn ${i===state.day?'active':''}" data-day="${i}"><div class="day-main"><span class="day-dot"></span><div><div class="day-label">${d.label}</div><div class="day-focus">${d.focus}</div></div></div><span class="tag">${d.tag}</span></button>`).join('');
+  list.querySelectorAll('.day-btn').forEach(b=>b.onclick=()=>{state.day=+b.dataset.day;save();render();});
+}
+function renderDrills(day){
+  const drills=effectiveDrills(day); const total=drills.reduce((a,d)=>a+d.t,0);
+  document.getElementById('drillCount').textContent=`${drills.length} drills · ${total} min`;
+  document.getElementById('drills').innerHTML=drills.map((d,i)=>`<div class="drill" data-index="${i}"><div class="drill-top"><div class="drill-name"><div class="number">${String(i+1).padStart(2,'0')}</div><div><strong>${d.n}</strong><small>Focus: ${state.position==='ST' ? 'striker action' : 'CAM decision'}</small></div></div><div class="time">${d.t} min</div></div><div class="drill-body"><b>How to do it:</b> ${d.ins}<div class="equipment">${d.eq.map(e=>`<span>${e}</span>`).join('')}</div></div></div>`).join('');
+  document.querySelectorAll('.drill-top').forEach(x=>x.onclick=()=>x.parentElement.classList.toggle('open'));
+  const totalMin=drills.reduce((a,d)=>a+d.t,0); document.getElementById('heroDuration').textContent=`${totalMin} min`;
+}
+function render(){
+  const day=DAYS[state.day], pos=positionTweaks[state.position];
+  document.getElementById('profilePos').textContent=`${pos.name} focus`;
+  document.getElementById('weekLabel').textContent=`Week ${state.week}`;
+  document.getElementById('heroEyebrow').textContent=`${day.short}DAY · ${day.focus.toUpperCase()}`;
+  document.getElementById('heroTitle').textContent=day.title;
+  document.getElementById('heroDesc').textContent=day.desc;
+  document.getElementById('heroIntensity').textContent=state.mode==='standard'?day.intensity:modes[state.mode].label;
+  document.getElementById('heroOutcome').textContent=day.outcome;
+  document.getElementById('priorityLabel').textContent=pos.name;
+  document.getElementById('coachTitle').textContent=day.coachTitle;
+  let coach=day.coach;
+  if(pos.substitutions[day.key]) coach += ' ' + pos.substitutions[day.key];
+  document.getElementById('coachText').textContent=coach;
+  document.getElementById('focusList').innerHTML=pos.focus.map((f,i)=>`<div class="focus-item"><div><strong>${f}</strong></div><span>${['Today','Every set','Key cue'][i]}</span></div>`).join('');
+  const weeklyTotal=DAYS.reduce((sum,d)=>sum+effectiveDrills(d).reduce((a,x)=>a+x.t,0),0);
+  document.getElementById('weeklyMinutes').textContent=weeklyTotal;
+  renderDayList(); renderCalendar(); renderDrills(day);
+  document.querySelectorAll('#positionSwitch button').forEach(b=>b.classList.toggle('active',b.dataset.position===state.position));
+  document.querySelectorAll('.mood').forEach(b=>b.classList.toggle('active',b.dataset.mode===state.mode));
+}
+
+document.querySelectorAll('#positionSwitch button').forEach(b=>b.onclick=()=>{state.position=b.dataset.position;save();render();});
+document.getElementById('weekSelect').value=state.week;
+document.getElementById('weekSelect').onchange=e=>{state.week=e.target.value;save();render();};
+document.querySelectorAll('.mood').forEach(b=>b.onclick=()=>{state.mode=b.dataset.mode;save();render();});
+document.getElementById('prevDay').onclick=()=>{state.day=(state.day+6)%7;save();render();};
+document.getElementById('nextDay').onclick=()=>{state.day=(state.day+1)%7;save();render();};
+render();
+</script>
+</body>
+</html>
